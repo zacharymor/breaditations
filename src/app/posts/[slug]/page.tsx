@@ -1,0 +1,53 @@
+import { createClient } from "@/lib/supabase/server";
+import type { Post } from "@/types";
+import { notFound } from "next/navigation";
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data: post } = await supabase
+    .from("posts")
+    .select("title, excerpt")
+    .eq("slug", slug)
+    .eq("published", true)
+    .single<Pick<Post, "title" | "excerpt">>();
+
+  if (!post) return {};
+  return { title: post.title, description: post.excerpt ?? undefined };
+}
+
+export default async function PostPage({ params }: Props) {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data: post } = await supabase
+    .from("posts")
+    .select("*")
+    .eq("slug", slug)
+    .eq("published", true)
+    .single<Post>();
+
+  if (!post) notFound();
+
+  return (
+    <article className="prose dark:prose-invert max-w-none">
+      <p className="text-sm text-zinc-500 not-prose mb-2">
+        {post.published_at
+          ? new Date(post.published_at).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            })
+          : ""}
+      </p>
+      <h1 className="text-3xl font-bold tracking-tight mb-6">{post.title}</h1>
+      <div
+        className="text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap"
+        dangerouslySetInnerHTML={{ __html: post.content }}
+      />
+    </article>
+  );
+}
