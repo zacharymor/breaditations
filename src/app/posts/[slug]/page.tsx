@@ -75,6 +75,13 @@ export default async function PostPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
+      <nav aria-label="Breadcrumb" className="not-prose mb-4 text-sm text-zinc-500">
+        <ol className="flex items-center gap-2">
+          <li><a href="/" className="underline hover:text-zinc-900 dark:hover:text-zinc-100">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{post.title}</li>
+        </ol>
+      </nav>
       {post.published_at && (
         <p className="text-sm text-zinc-500 not-prose mb-2">
           Published{" "}
