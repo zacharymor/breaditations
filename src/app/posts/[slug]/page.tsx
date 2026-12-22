@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Post } from "@/types";
 import { notFound } from "next/navigation";
+import { repoPosts } from "../../../content/posts";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -9,12 +10,13 @@ type Props = {
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: post } = await supabase
+  const { data: savedPost } = await supabase
     .from("posts")
     .select("title, excerpt")
     .eq("slug", slug)
     .eq("published", true)
     .single<Pick<Post, "title" | "excerpt">>();
+  const post = savedPost ?? repoPosts.find((item) => item.slug === slug) ?? null;
 
   if (!post) return {};
   return { title: post.title, description: post.excerpt ?? undefined };
@@ -23,12 +25,13 @@ export async function generateMetadata({ params }: Props) {
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: post } = await supabase
+  const { data: savedPost } = await supabase
     .from("posts")
     .select("*")
     .eq("slug", slug)
     .eq("published", true)
     .single<Post>();
+  const post = savedPost ?? repoPosts.find((item) => item.slug === slug) ?? null;
 
   if (!post) notFound();
 
