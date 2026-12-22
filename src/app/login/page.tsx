@@ -1,8 +1,17 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+
+function GoogleError() {
+  if (!useSearchParams().has("error")) return null;
+  return (
+    <p role="alert" className="text-red-500 text-sm mt-3">
+      Google sign-in didn&apos;t work. Please try again.
+    </p>
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -10,6 +19,19 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  async function handleGoogle() {
+    setLoading(true);
+    setError(null);
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error) {
+      setError(error.message);
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -32,6 +54,18 @@ export default function LoginPage() {
     <div className="max-w-sm mx-auto mt-16">
       <h1 className="text-2xl font-bold mb-2">Welcome back, Marcrust</h1>
       <p className="text-zinc-500 text-sm mb-8">Sign in to write your breaditations.</p>
+      <button
+        type="button"
+        onClick={handleGoogle}
+        disabled={loading}
+        className="w-full rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+      >
+        Continue with Google
+      </button>
+      <Suspense>
+        <GoogleError />
+      </Suspense>
+      <p className="text-zinc-500 text-sm text-center my-6">or use a password</p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
           <label className="block text-sm font-medium mb-1" htmlFor="email">
@@ -63,7 +97,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
         >
           {loading ? "Signing in…" : "Sign in"}
         </button>
