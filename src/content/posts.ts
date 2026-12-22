@@ -3,6 +3,17 @@ import type { Post } from "@/types";
 /** Articles kept in this repo. The site shows them together with the "posts" table. */
 export const repoPosts: Post[] = [
   {
+    id: "repo-breaditations-on-patience-sourdough-wisdom-for-w",
+    title: "Breaditations on Patience: Sourdough Wisdom for Waiting Out a Slow Rise",
+    slug: "breaditations-on-patience-sourdough-wisdom-for-w",
+    excerpt: "When your sourdough rises slowly observe, adjust, and wait.",
+    content: "When your sourdough rises slowly observe, adjust, and wait.\n\nPatience is part of the recipe. You can guide the dough, but you cannot hurry fermentation.\n\n<strong>Let the Dough Set the Pace</strong>\n\nRecipe times are estimates, not promises. \n\nWatch for changes… If you see little change, give the dough more time before shaping it.\n\nMarking the dough’s starting level on a clear container can help you notice gradual growth. Keep the container covered so the surface does not dry out.\n\n<strong>Check the Conditions Before You Intervene</strong>\n\nIf the rise seems stalled, consider the temperature first.\n\nYour starter is another useful clue. A lively starter generally rises after feeding and shows bubbles. If yours was flat or slow when you mixed the dough, the dough may need extra time. \n\n<strong>Know When Waiting Has Gone Too Far</strong>\n\nMore time does not always mean better bread. Dough can overproof if fermentation continues too long. Treat the result as information for your next attempt, not as a reason to blame yourself.\n\n<strong>Make Waiting Part of the Method</strong>\n\nUse the waiting time for the other parts of baking: prepare your workspace, clean your tools, or review the next steps. Then return to the dough when its signs—not impatience—tell you it is ready.\n\nSourdough asks you to work with change you cannot fully control. You supply the ingredients and conditions; fermentation supplies the pace. When the rise is slow, your best next step is simple: check the dough, check its surroundings, and give it room to develop.",
+    published: true,
+    published_at: "2026-12-22T02:34:02.289Z",
+    created_at: "2026-12-22T02:34:02.289Z",
+    updated_at: "2026-12-22T02:34:02.289Z",
+  },
+  {
     id: "repo-breaditations-meet-marcrust-doughrelius",
     title: "Breaditations: Meet Marcrust Doughrelius",
     slug: "breaditations-meet-marcrust-doughrelius",
