@@ -35,8 +35,31 @@ export default async function PostPage({ params }: Props) {
 
   if (!post) notFound();
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: post.title,
+        datePublished: post.published_at ?? undefined,
+        url: `https://breaditations.com/posts/${slug}`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://breaditations.com/" },
+          { "@type": "ListItem", position: 2, name: post.title, item: `https://breaditations.com/posts/${slug}` },
+        ],
+      },
+    ],
+  };
+
   return (
     <article className="prose dark:prose-invert max-w-none">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <p className="text-sm text-zinc-500 not-prose mb-2">
         {post.published_at
           ? new Date(post.published_at).toLocaleDateString("en-US", {
