@@ -1,9 +1,11 @@
-import { X_HANDLE, xPosts } from "@/content/x-posts";
+import { X_HANDLE } from "@/content/x-posts";
+import { getXPosts } from "@/lib/x";
 
 const profileUrl = `https://x.com/${X_HANDLE}`;
 
-export default function XPosts() {
-  if (xPosts.length === 0) return null;
+export default async function XPosts() {
+  const posts = await getXPosts();
+  if (posts.length === 0) return null;
 
   return (
     <section
@@ -24,7 +26,7 @@ export default function XPosts() {
         </a>
       </div>
       <ul className="grid gap-4 sm:grid-cols-2">
-        {xPosts.map((post) => (
+        {posts.map((post) => (
           <li key={post.id}>
             <a
               href={`${profileUrl}/status/${post.id}`}
@@ -32,10 +34,12 @@ export default function XPosts() {
               rel="noopener noreferrer"
               className="flex h-full flex-col rounded-lg border border-zinc-200 dark:border-zinc-800 p-4 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
             >
-              <p className="leading-relaxed">{post.text}</p>
-              <p className="mt-2 text-sm text-blue-600 dark:text-blue-400">
-                {post.tags.map((tag) => `#${tag}`).join(" ")}
-              </p>
+              <p className="leading-relaxed whitespace-pre-line break-words">{post.text}</p>
+              {post.tags.length > 0 && (
+                <p className="mt-2 text-sm text-blue-600 dark:text-blue-400">
+                  {post.tags.map((tag) => `#${tag}`).join(" ")}
+                </p>
+              )}
               <time
                 dateTime={post.date}
                 className="mt-auto pt-3 text-xs text-zinc-500"

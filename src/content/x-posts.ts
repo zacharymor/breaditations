@@ -1,4 +1,5 @@
 export const X_HANDLE = "Breaditations";
+export const X_USER_ID = "2050563802135986176";
 
 export type XPost = {
   /** The number at the end of the post's URL: x.com/Breaditations/status/<id> */
@@ -9,7 +10,7 @@ export type XPost = {
   tags: string[];
 };
 
-// Newest first. To feature another post, add it to the top.
+// Shown when the X API is unavailable or returns too few posts. See lib/x.ts.
 export const xPosts: XPost[] = [
   {
     id: "2053825221602230309",
