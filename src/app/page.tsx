@@ -15,8 +15,23 @@ export default async function HomePage() {
     String(b.published_at).localeCompare(String(a.published_at))
   );
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "Breaditations",
+        url: "https://breaditations.com/",
+      },
+    ],
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <h1 className="text-3xl font-bold tracking-tight mb-8">Breaditations</h1>
       {!posts || posts.length === 0 ? (
         <p className="text-zinc-500">No posts yet. Check back soon.</p>
