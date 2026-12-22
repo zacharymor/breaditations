@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Breaditations by Marcrust Doughrelius",
-  description: "Breaditations by Marcrust Doughrelius",
+  description: "Find philosophical quotes breadified as if spoken by fictional character Marcrust Doughrelius, offering a playful, bread-themed take on familiar ideas.",
   metadataBase: new URL("https://breaditations.com"),
   alternates: { canonical: "./" },
   openGraph: { type: "website", siteName: "Breaditations", url: "./" },
