@@ -17,6 +17,12 @@ export default async function AdminPage() {
         <h1 className="text-2xl font-bold">Your Posts</h1>
         <div className="flex gap-3">
           <Link
+            href="/admin/quotes"
+            className="rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Quotes for X
+          </Link>
+          <Link
             href="/admin/posts/new"
             className="rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity"
           >

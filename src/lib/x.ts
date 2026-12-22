@@ -4,6 +4,7 @@ import { X_USER_ID, xPosts, type XPost } from "@/content/x-posts";
 
 const POSTS_SHOWN = 4;
 const REFRESH_SECONDS = 60 * 60;
+export const X_POSTS_TAG = "x-posts";
 
 type ApiPost = {
   id: string;
@@ -66,7 +67,7 @@ const fetchLatest = unstable_cache(
     }
   },
   ["x-latest-posts"],
-  { revalidate: REFRESH_SECONDS }
+  { revalidate: REFRESH_SECONDS, tags: [X_POSTS_TAG] }
 );
 
 /** Latest posts from X, topped up with the saved ones in content/x-posts.ts. */
