@@ -20,8 +20,30 @@ export default async function HomePage() {
     "@graph": [
       {
         "@type": "WebSite",
+        "@id": "https://breaditations.com/#website",
         name: "Breaditations",
         url: "https://breaditations.com/",
+      },
+      {
+        "@type": "CollectionPage",
+        name: "Breaditations",
+        url: "https://breaditations.com/",
+        isPartOf: { "@id": "https://breaditations.com/#website" },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: posts.length,
+          itemListElement: posts.map((post, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "Article",
+              headline: post.title,
+              url: `https://breaditations.com/posts/${post.slug}`,
+              description: post.excerpt || undefined,
+              datePublished: post.published_at ?? undefined,
+            },
+          })),
+        },
       },
     ],
   };
