@@ -39,25 +39,28 @@ export default async function HomePage() {
         <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {posts.map((post) => (
             <li key={post.id} className="py-6">
-              <Link href={`/posts/${post.slug}`} className="group">
-                <p className="text-xs text-zinc-500 mb-1">
-                  {post.published_at
-                    ? new Date(post.published_at).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })
-                    : ""}
-                </p>
-                <h2 className="text-xl font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-1">
+              <p className="text-xs text-zinc-500 mb-1">
+                {post.published_at
+                  ? new Date(post.published_at).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })
+                  : ""}
+              </p>
+              <h2 className="text-xl font-semibold mb-1">
+                <Link
+                  href={`/posts/${post.slug}`}
+                  className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
                   {post.title}
-                </h2>
-                {post.excerpt && (
-                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">
-                    {post.excerpt}
-                  </p>
-                )}
-              </Link>
+                </Link>
+              </h2>
+              {post.excerpt && (
+                <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">
+                  {post.excerpt}
+                </p>
+              )}
             </li>
           ))}
         </ul>
