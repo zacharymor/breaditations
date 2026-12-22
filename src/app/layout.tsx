@@ -15,6 +15,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Breaditations by Marcrust Doughrelius",
   description: "Breaditations by Marcrust Doughrelius",
+  metadataBase: new URL("https://breaditations.com"),
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: "Breaditations", url: "./" },
 };
 
 export default function RootLayout({
