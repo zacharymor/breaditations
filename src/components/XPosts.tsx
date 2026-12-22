@@ -1,0 +1,56 @@
+import { X_HANDLE, xPosts } from "@/content/x-posts";
+
+const profileUrl = `https://x.com/${X_HANDLE}`;
+
+export default function XPosts() {
+  if (xPosts.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby="x-posts-heading"
+      className="mt-10 border-t border-zinc-200 dark:border-zinc-800 pt-10"
+    >
+      <div className="flex items-baseline justify-between gap-4 mb-6">
+        <h2 id="x-posts-heading" className="text-2xl font-bold tracking-tight">
+          Posts on X
+        </h2>
+        <a
+          href={profileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          Follow @{X_HANDLE}
+        </a>
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {xPosts.map((post) => (
+          <li key={post.id}>
+            <a
+              href={`${profileUrl}/status/${post.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-full flex-col rounded-lg border border-zinc-200 dark:border-zinc-800 p-4 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+            >
+              <p className="leading-relaxed">{post.text}</p>
+              <p className="mt-2 text-sm text-blue-600 dark:text-blue-400">
+                {post.tags.map((tag) => `#${tag}`).join(" ")}
+              </p>
+              <time
+                dateTime={post.date}
+                className="mt-auto pt-3 text-xs text-zinc-500"
+              >
+                {new Date(post.date).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  timeZone: "UTC",
+                })}
+              </time>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

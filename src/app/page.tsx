@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Post } from "@/types";
 import Link from "next/link";
 import { repoPosts } from "../content/posts";
+import XPosts from "@/components/XPosts";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -91,6 +92,7 @@ export default async function HomePage() {
           ))}
         </ul>
       )}
+      <XPosts />
     </div>
   );
 }
