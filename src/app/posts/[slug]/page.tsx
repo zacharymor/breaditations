@@ -19,7 +19,11 @@ export async function generateMetadata({ params }: Props) {
   const post = savedPost ?? repoPosts.find((item) => item.slug === slug) ?? null;
 
   if (!post) return {};
-  return { title: post.title, description: post.excerpt ?? undefined };
+  return {
+    title: post.title,
+    description: post.excerpt ?? undefined,
+    alternates: { canonical: `/posts/${slug}` },
+  };
 }
 
 export default async function PostPage({ params }: Props) {
