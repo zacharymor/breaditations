@@ -16,7 +16,7 @@ export type QuoteDraft = {
   id: string;
   quote_id: string;
   text: string;
-  status: "draft" | "posting" | "posted" | "discarded";
+  status: "draft" | "queued" | "posting" | "posted" | "discarded";
   kind: DraftKind;
   target_post_id: string | null;
   x_post_id: string | null;
@@ -32,3 +32,12 @@ export type Quote = {
   trending_likes: number | null;
   quote_drafts: QuoteDraft[];
 };
+
+export type PostQueue = {
+  interval_minutes: number;
+  paused: boolean;
+  pause_reason: string | null;
+  last_attempt_at: string | null;
+};
+
+export type QueuedPost = { id: string; text: string };

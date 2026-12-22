@@ -1,6 +1,5 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { getAccessToken } from "@/lib/x-oauth";
+import { getAccessToken, type TokenStore } from "@/lib/x-oauth";
 
 export type TrendingPost = { id: string; text: string; likes: number };
 
@@ -54,12 +53,12 @@ export type PublishResult =
   | { status: "unknown"; error: string }; // It may have been posted.
 
 export async function publishPost(
-  db: SupabaseClient,
+  tokens: TokenStore,
   text: string
 ): Promise<PublishResult> {
   let token: string;
   try {
-    token = await getAccessToken(db);
+    token = await getAccessToken(tokens);
   } catch (error) {
     return {
       status: "rejected",

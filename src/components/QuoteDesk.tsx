@@ -4,16 +4,21 @@ import { useState, useTransition } from "react";
 import {
   addQuote,
   approveAndPost,
+  approveAndQueue,
   approveInX,
   breadifyAgain,
   confirmPosted,
   discardDraft,
   findTrending,
+  removeFromQueue,
   saveDraft,
+  setQueueInterval,
+  setQueuePaused,
   type ActionResult,
 } from "@/app/admin/quotes/actions";
 import { composeUrl, parsePostId, postUrl, X_MAX_LENGTH, xLength } from "@/lib/x-text";
-import type { DraftKind, Quote, QuoteDraft } from "@/types";
+import { QUEUE_INTERVALS } from "@/lib/queue";
+import type { DraftKind, PostQueue, Quote, QuoteDraft, QueuedPost } from "@/types";
 
 const primary =
   "rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50";
@@ -47,6 +52,88 @@ function Status({ result }: { result: ActionResult }) {
     >
       {result.error ?? result.message}
     </p>
+  );
+}
+
+export function PostQueuePanel({
+  queue,
+  posts,
+  waits,
+}: {
+  queue: PostQueue;
+  posts: QueuedPost[];
+  waits: string[];
+}) {
+  const { pending, result, run } = useAction();
+  return (
+    <section
+      aria-labelledby="queue-heading"
+      className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4 mb-8 flex flex-col gap-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="queue-heading" className="font-semibold">
+          Queue ({posts.length}){queue.paused && " · paused"}
+        </h2>
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex items-center gap-2">
+            Post one
+            <select
+              className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2"
+              value={queue.interval_minutes}
+              disabled={pending}
+              onChange={(event) => {
+                const minutes = Number(event.target.value);
+                run(() => setQueueInterval(minutes));
+              }}
+            >
+              {QUEUE_INTERVALS.map(([minutes, label]) => (
+                <option key={minutes} value={minutes}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className={secondary}
+            disabled={pending}
+            onClick={() => run(() => setQueuePaused(!queue.paused))}
+          >
+            {queue.paused ? "Resume" : "Pause"}
+          </button>
+        </div>
+      </div>
+      {queue.paused && queue.pause_reason && (
+        <p role="alert" className="text-sm text-red-500">
+          The queue stopped: {queue.pause_reason} Fix that, then press Resume.
+        </p>
+      )}
+      {posts.length === 0 ? (
+        <p className="text-sm text-zinc-500">
+          Nothing waiting. Approve a draft below to add it.
+        </p>
+      ) : (
+        <ol className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          {posts.map((post, place) => (
+            <li key={post.id} className="py-3 flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-sm whitespace-pre-line break-words">{post.text}</p>
+                <p className="text-xs text-zinc-500 mt-1">
+                  {queue.paused ? "Waiting for you to resume" : `Posts ${waits[place]}`}
+                </p>
+              </div>
+              <button
+                className="text-sm underline shrink-0 disabled:opacity-50"
+                disabled={pending}
+                onClick={() => run(() => removeFromQueue(post.id))}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Status result={result} />
+    </section>
   );
 }
 
@@ -199,6 +286,15 @@ function DraftItem({
     );
   }
 
+  if (draft.status === "queued") {
+    return (
+      <div className={box}>
+        <p className="whitespace-pre-line">{draft.text}</p>
+        <p className="text-xs text-zinc-500">Approved and in the queue. Remove it there to edit it.</p>
+      </div>
+    );
+  }
+
   if (draft.status === "posting") {
     return (
       <div className={box}>
@@ -280,9 +376,14 @@ function DraftItem({
       )}
       <div className="flex flex-wrap items-center gap-3">
         {kind === "post" ? (
-          <button className={primary} disabled={!ready} onClick={() => run(() => approveAndPost(draft.id, text))}>
-            {pending ? "Working…" : "Approve and post"}
-          </button>
+          <>
+            <button className={primary} disabled={!ready} onClick={() => run(() => approveAndQueue(draft.id, text))}>
+              {pending ? "Working…" : "Approve and queue"}
+            </button>
+            <button className={secondary} disabled={!ready} onClick={() => run(() => approveAndPost(draft.id, text))}>
+              Post now
+            </button>
+          </>
         ) : (
           <button
             className={primary}

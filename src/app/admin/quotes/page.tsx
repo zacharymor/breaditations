@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { QuoteDesk } from "@/components/QuoteDesk";
+import { PostQueuePanel, QuoteDesk } from "@/components/QuoteDesk";
 import { getAuthorClient } from "@/lib/auth";
-import type { Quote } from "@/types";
+import { queueWaits } from "@/lib/queue";
+import type { PostQueue, Quote, QueuedPost } from "@/types";
 import { X_HANDLE } from "@/content/x-posts";
 
 // Finding and breadifying a batch can take a minute or two.
@@ -44,6 +45,17 @@ export default async function QuotesPage({
     .from("x_connection")
     .select("id")
     .maybeSingle();
+  const { data: queue } = await db
+    .from("post_queue")
+    .select("interval_minutes, paused, pause_reason, last_attempt_at")
+    .maybeSingle<PostQueue>();
+  const { data: queued } = await db
+    .from("quote_drafts")
+    .select("id, text")
+    .eq("status", "queued")
+    .order("queued_at")
+    .order("id")
+    .returns<QueuedPost[]>();
   const { x } = await searchParams;
 
   return (
@@ -70,6 +82,13 @@ export default async function QuotesPage({
         </button>
         {x && connectMessages[x] && <span role="status">{connectMessages[x]}</span>}
       </form>
+      {queue && (
+        <PostQueuePanel
+          queue={queue}
+          posts={queued ?? []}
+          waits={queueWaits(queue, queued?.length ?? 0)}
+        />
+      )}
       {error ? (
         <p className="text-red-500 text-sm">Could not load quotes: {error.message}</p>
       ) : (

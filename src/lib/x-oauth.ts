@@ -78,13 +78,35 @@ export async function connectAccount(
   if (error) throw new Error(error.message);
 }
 
+export type XTokens = { access_token: string; refresh_token: string; expires_at: string };
+
+/** Where the X tokens are kept. Authors and the queue timer reach them differently. */
+export type TokenStore = {
+  load(): Promise<XTokens | null>;
+  save(tokens: XTokens): Promise<void>;
+};
+
+/** Tokens as read and saved by a signed-in author. */
+export function authorTokens(db: SupabaseClient): TokenStore {
+  return {
+    async load() {
+      const { data, error } = await db
+        .from("x_connection")
+        .select("access_token, refresh_token, expires_at")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    async save(tokens) {
+      const { error } = await db.from("x_connection").update(tokens).eq("id", true);
+      if (error) throw new Error(error.message);
+    },
+  };
+}
+
 /** A working access token, renewed when it is about to run out. */
-export async function getAccessToken(db: SupabaseClient): Promise<string> {
-  const { data, error } = await db
-    .from("x_connection")
-    .select("access_token, refresh_token, expires_at")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
+export async function getAccessToken(store: TokenStore): Promise<string> {
+  const data = await store.load();
   if (!data) throw new Error("Connect the X account first.");
   if (Date.parse(data.expires_at) > Date.now() + 60_000) return data.access_token;
 
@@ -93,10 +115,6 @@ export async function getAccessToken(db: SupabaseClient): Promise<string> {
     grant_type: "refresh_token",
     refresh_token: data.refresh_token,
   });
-  const { error: saveError } = await db
-    .from("x_connection")
-    .update(tokens)
-    .eq("id", true);
-  if (saveError) throw new Error(saveError.message);
+  await store.save(tokens);
   return tokens.access_token;
 }

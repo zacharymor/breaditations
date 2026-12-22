@@ -5,6 +5,8 @@ import { getAuthorClient } from "@/lib/auth";
 import { breadifyQuotes, extractQuotes } from "@/lib/breadify";
 import { X_POSTS_TAG } from "@/lib/x";
 import { findTrendingPosts, publishPost } from "@/lib/x-api";
+import { authorTokens } from "@/lib/x-oauth";
+import { QUEUE_INTERVALS } from "@/lib/queue";
 import { parsePostId, X_MAX_LENGTH, xLength } from "@/lib/x-text";
 
 export type ActionResult = { error?: string; message?: string };
@@ -169,7 +171,7 @@ export async function approveAndPost(id: string, text: string): Promise<ActionRe
     });
     if (!claimed) return { error: "This draft was already posted or changed. Reload." };
 
-    const result = await publishPost(db, text.trim());
+    const result = await publishPost(authorTokens(db), text.trim());
     if (result.status === "unknown") {
       return { error: `${result.error} Check your X profile, then confirm below.` };
     }
@@ -185,6 +187,66 @@ export async function approveAndPost(id: string, text: string): Promise<ActionRe
     updateTag(X_POSTS_TAG);
     if (error) return { error: "Posted to X, but saving that failed. Confirm it below." };
     return { message: "Posted to X." };
+  });
+}
+
+/** Approves a post but leaves sending it to the queue timer. */
+export async function approveAndQueue(id: string, text: string): Promise<ActionResult> {
+  return asAuthor(async (db) => {
+    const problem = checkText(text);
+    if (problem) return { error: problem };
+    const { data, error } = await db
+      .from("quote_drafts")
+      .update({
+        text: text.trim(),
+        kind: "post",
+        target_post_id: null,
+        status: "queued",
+        queued_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .eq("status", "draft")
+      .select("id");
+    if (error) throw new Error(error.message);
+    return data.length ? {} : { error: "This draft was already posted or changed. Reload." };
+  });
+}
+
+export async function removeFromQueue(id: string): Promise<ActionResult> {
+  return asAuthor(async (db) => {
+    const { data, error } = await db
+      .from("quote_drafts")
+      .update({ status: "draft", queued_at: null })
+      .eq("id", id)
+      .eq("status", "queued")
+      .select("id");
+    if (error) throw new Error(error.message);
+    return data.length ? {} : { error: "Too late: this post is no longer in the queue." };
+  });
+}
+
+export async function setQueueInterval(minutes: number): Promise<ActionResult> {
+  return asAuthor(async (db) => {
+    if (!QUEUE_INTERVALS.some(([value]) => value === minutes)) {
+      return { error: "Unknown interval." };
+    }
+    const { error } = await db
+      .from("post_queue")
+      .update({ interval_minutes: minutes })
+      .eq("id", true);
+    if (error) throw new Error(error.message);
+    return {};
+  });
+}
+
+export async function setQueuePaused(paused: boolean): Promise<ActionResult> {
+  return asAuthor(async (db) => {
+    const { error } = await db
+      .from("post_queue")
+      .update({ paused: Boolean(paused), pause_reason: null })
+      .eq("id", true);
+    if (error) throw new Error(error.message);
+    return {};
   });
 }
 
