@@ -1,15 +1,19 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Post } from "@/types";
 import Link from "next/link";
+import { repoPosts } from "../content/posts";
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const { data: posts } = await supabase
+  const { data: savedPosts } = await supabase
     .from("posts")
     .select("id, title, slug, excerpt, published_at")
     .eq("published", true)
     .order("published_at", { ascending: false })
     .returns<Post[]>();
+  const posts = [...repoPosts, ...(savedPosts ?? [])].sort((a, b) =>
+    String(b.published_at).localeCompare(String(a.published_at))
+  );
 
   return (
     <div>
