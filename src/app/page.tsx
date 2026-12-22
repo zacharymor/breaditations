@@ -30,6 +30,15 @@ export default async function HomePage() {
         name: "Breaditations",
         url: "https://breaditations.com/",
         isPartOf: { "@id": "https://breaditations.com/#website" },
+        about: {
+          "@type": "Blog",
+          "@id": "https://breaditations.com/#blog",
+          name: "Breaditations",
+          url: "https://breaditations.com/",
+          blogPost: posts.map((post) => ({
+            "@id": `https://breaditations.com/posts/${post.slug}#post`,
+          })),
+        },
         mainEntity: {
           "@type": "ItemList",
           numberOfItems: posts.length,
@@ -37,7 +46,8 @@ export default async function HomePage() {
             "@type": "ListItem",
             position: index + 1,
             item: {
-              "@type": "Article",
+              "@type": "BlogPosting",
+              "@id": `https://breaditations.com/posts/${post.slug}#post`,
               headline: post.title,
               url: `https://breaditations.com/posts/${post.slug}`,
               description: post.excerpt || undefined,

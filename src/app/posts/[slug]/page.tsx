@@ -39,7 +39,14 @@ export default async function PostPage({ params }: Props) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Article",
+        "@type": "BlogPosting",
+        "@id": `https://breaditations.com/posts/${slug}#post`,
+        isPartOf: {
+          "@type": "Blog",
+          "@id": "https://breaditations.com/#blog",
+          name: "Breaditations",
+          url: "https://breaditations.com/",
+        },
         headline: post.title,
         speakable: {
           "@type": "SpeakableSpecification",
