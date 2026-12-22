@@ -44,8 +44,12 @@ export default async function HomePage() {
           "@type": "ItemList",
           numberOfItems: posts.length,
           itemListElement: posts.map((post, index) => ({
+            "@id": `https://breaditations.com/posts/${post.slug}#list-item`,
             "@type": "ListItem",
             position: index + 1,
+            ...(index > 0
+              ? { previousItem: { "@id": `https://breaditations.com/posts/${posts[index - 1].slug}#list-item` } }
+              : {}),
             url: `https://breaditations.com/posts/${post.slug}`,
           })),
         },
