@@ -40,6 +40,9 @@ export default function RootLayout({
               <a href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
                 Posts
               </a>
+              <a href="/posts/breaditations-meet-marcrust-doughrelius" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+                Meet Marcrust
+              </a>
             </div>
           </div>
         </nav>
