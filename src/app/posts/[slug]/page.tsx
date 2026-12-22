@@ -41,6 +41,10 @@ export default async function PostPage({ params }: Props) {
       {
         "@type": "Article",
         headline: post.title,
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["article > h1"],
+        },
         datePublished: post.published_at ?? undefined,
         url: `https://breaditations.com/posts/${slug}`,
       },
