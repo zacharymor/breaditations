@@ -7,11 +7,23 @@ export default async function XPosts() {
   const posts = await getXPosts();
   if (posts.length === 0) return null;
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": posts.map((post) => ({
+      "@type": "SocialMediaPosting",
+      headline: post.text,
+      datePublished: post.date,
+      url: `${profileUrl}/status/${post.id}`,
+      author: { "@type": "Organization", name: X_HANDLE, url: profileUrl },
+    })),
+  };
+
   return (
     <section
       aria-labelledby="x-posts-heading"
       className="mt-10 border-t border-zinc-200 dark:border-zinc-800 pt-10"
     >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <div className="flex items-baseline justify-between gap-4 mb-6">
         <h2 id="x-posts-heading" className="text-2xl font-bold tracking-tight">
           Posts on X
