@@ -32,7 +32,11 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <h1 className="text-3xl font-bold tracking-tight mb-8">Breaditations</h1>
+      <h1 className="text-3xl font-bold tracking-tight mb-2">Breaditations</h1>
+      <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed mb-8">
+        Bread-themed philosophical quotes from the fictional Marcrust Doughrelius.
+        A little wisdom, a little dough, and a reminder not to take every loaf too seriously.
+      </p>
       {!posts || posts.length === 0 ? (
         <p className="text-zinc-500">No posts yet. Check back soon.</p>
       ) : (
