@@ -60,15 +60,19 @@ export default async function PostPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <p className="text-sm text-zinc-500 not-prose mb-2">
-        {post.published_at
-          ? new Date(post.published_at).toLocaleDateString("en-US", {
+      {post.published_at && (
+        <p className="text-sm text-zinc-500 not-prose mb-2">
+          Published{" "}
+          <time dateTime={post.published_at}>
+            {new Date(post.published_at).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",
               day: "numeric",
-            })
-          : ""}
-      </p>
+              timeZone: "UTC",
+            })}
+          </time>
+        </p>
+      )}
       <h1 className="text-3xl font-bold tracking-tight mb-6">{post.title}</h1>
       <div
         className="text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap"
