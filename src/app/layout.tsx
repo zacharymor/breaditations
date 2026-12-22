@@ -50,7 +50,10 @@ export default function RootLayout({
           {children}
         </main>
         <footer className="border-t border-zinc-200 dark:border-zinc-800 py-6 text-center text-sm text-zinc-500">
-          Breaditations by Marcrust Doughrelius
+          Published by Breaditations. Voiced by the fictional{" "}
+          <a href="/posts/breaditations-meet-marcrust-doughrelius" className="underline hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Marcrust Doughrelius
+          </a>.
         </footer>
       </body>
     </html>
