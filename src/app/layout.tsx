@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   robots: { googleBot: { "max-image-preview": "large" } },
   description: "Find philosophical quotes breadified as if spoken by fictional character Marcrust Doughrelius, offering a playful, bread-themed take on familiar ideas.",
   metadataBase: new URL("https://breaditations.com"),
-  alternates: { canonical: "./" },
+  alternates: { canonical: "https://breaditations.com/" },
   openGraph: { type: "website", siteName: "Breaditations", url: "./" },
 };
 

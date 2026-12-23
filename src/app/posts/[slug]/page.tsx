@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: post.title,
     description: post.excerpt ?? undefined,
-    alternates: { canonical: `/posts/${slug}` },
+    alternates: { canonical: `https://breaditations.com/posts/${slug}` },
   };
 }
 
