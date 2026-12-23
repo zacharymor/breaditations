@@ -42,6 +42,7 @@ export default async function HomePage() {
         },
         mainEntity: {
           "@type": "ItemList",
+          itemListOrder: "https://schema.org/ItemListOrderDescending",
           numberOfItems: posts.length,
           itemListElement: posts.map((post, index) => ({
             "@id": `https://breaditations.com/posts/${post.slug}#list-item`,
