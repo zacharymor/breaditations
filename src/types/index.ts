@@ -41,3 +41,15 @@ export type PostQueue = {
 };
 
 export type QueuedPost = { id: string; text: string };
+
+export type FollowSuggestion = {
+  x_user_id: string;
+  topic: "philosophy" | "bread";
+  username: string;
+  name: string;
+  bio: string;
+  followers: number;
+  last_post_at: string | null;
+  reason: string;
+  status: "suggested" | "followed" | "skipped" | "rejected";
+};

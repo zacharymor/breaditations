@@ -1,7 +1,7 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
-import { getAuthorClient } from "@/lib/auth";
+import { updateTag } from "next/cache";
+import { runAsAuthor, type ActionResult, type Db } from "@/lib/auth";
 import { breadifyQuotes, extractQuotes } from "@/lib/breadify";
 import { X_POSTS_TAG } from "@/lib/x";
 import { findTrendingPosts, publishPost } from "@/lib/x-api";
@@ -9,26 +9,8 @@ import { authorTokens } from "@/lib/x-oauth";
 import { QUEUE_INTERVALS } from "@/lib/queue";
 import { parsePostId, X_MAX_LENGTH, xLength } from "@/lib/x-text";
 
-export type ActionResult = { error?: string; message?: string };
-type Db = NonNullable<Awaited<ReturnType<typeof getAuthorClient>>>;
-
-/** Every action here can be called directly over HTTP, so each one checks access. */
-async function asAuthor(
-  run: (db: Db) => Promise<ActionResult>
-): Promise<ActionResult> {
-  const db = await getAuthorClient();
-  if (!db) return { error: "Please sign in as an author." };
-  try {
-    return await run(db);
-  } catch (error) {
-    console.error("Quote admin action failed:", error);
-    return {
-      error: error instanceof Error ? error.message : "Something went wrong.",
-    };
-  } finally {
-    revalidatePath("/admin/quotes");
-  }
-}
+const asAuthor = (run: (db: Db) => Promise<ActionResult>) =>
+  runAsAuthor("/admin/quotes", run);
 
 const normalize = (text: string) =>
   text.replace(/[^a-zA-Z0-9]+/g, "").toLowerCase();
