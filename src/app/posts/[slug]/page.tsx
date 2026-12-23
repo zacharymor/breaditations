@@ -53,6 +53,14 @@ export default async function PostPage({ params }: Props) {
         },
         articleBody: post.content.replace(/<[^>]*>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(),
         headline: post.title,
+        about:
+          slug === "breaditations-meet-marcrust-doughrelius"
+            ? {
+                "@type": "Person",
+                name: "Marcrust Doughrelius",
+                familyName: "Doughrelius",
+              }
+            : undefined,
         name: post.title,
         speakable: {
           "@type": "SpeakableSpecification",
