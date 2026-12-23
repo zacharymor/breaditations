@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Breaditations by Marcrust Doughrelius",
+  title: "Breaditations: Bread-Themed Quotes by Marcrust Doughrelius",
   robots: { googleBot: { "max-image-preview": "large" } },
   description: "Find philosophical quotes breadified as if spoken by fictional character Marcrust Doughrelius, offering a playful, bread-themed take on familiar ideas.",
   metadataBase: new URL("https://breaditations.com"),
