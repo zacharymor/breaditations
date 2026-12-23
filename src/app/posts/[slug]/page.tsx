@@ -52,6 +52,7 @@ export default async function PostPage({ params }: Props) {
           url: "https://breaditations.com/",
         },
         headline: post.title,
+        name: post.title,
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: ["article > h1"],
