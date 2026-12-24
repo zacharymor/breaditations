@@ -68,6 +68,7 @@ export default async function PostPage({ params }: Props) {
         },
         datePublished: post.published_at ?? undefined,
         url: `https://breaditations.com/posts/${slug}`,
+        mainEntityOfPage: `https://breaditations.com/posts/${slug}`, 
       },
       {
         "@type": "BreadcrumbList",
