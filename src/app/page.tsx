@@ -30,6 +30,7 @@ export default async function HomePage() {
         "@type": "CollectionPage",
         name: "Breaditations",
         url: "https://breaditations.com/",
+        significantLink: posts.map((post) => `https://breaditations.com/posts/${post.slug}`),
         isPartOf: { "@id": "https://breaditations.com/#website" },
         about: {
           "@type": "Blog",
