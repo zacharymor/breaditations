@@ -35,7 +35,6 @@ export default async function QuotesPage({
     .select(
       "id, text, source, attribution, trending_post_id, trending_likes, quote_drafts(id, quote_id, text, status, kind, target_post_id, x_post_id, created_at)"
     )
-    .order("last_trending_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "quote_drafts", ascending: false })
     .limit(100)

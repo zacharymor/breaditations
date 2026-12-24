@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { runAsAuthor, type ActionResult, type Db } from "@/lib/auth";
-import { breadifyQuotes, extractQuotes } from "@/lib/breadify";
+import { breadifyQuotes, extractQuotes, suggestQuotes } from "@/lib/breadify";
 import { X_POSTS_TAG } from "@/lib/x";
 import { findTrendingPosts, publishPost } from "@/lib/x-api";
 import { authorTokens } from "@/lib/x-oauth";
@@ -28,43 +28,81 @@ async function addDrafts(
   return drafts.length;
 }
 
+/** Each search adds about this many new quotes, from X first and then the Meditations. */
+const NEW_QUOTES_PER_SEARCH = 8;
+
 export async function findTrending(): Promise<ActionResult> {
   return asAuthor(async (db) => {
-    const posts = await findTrendingPosts();
-    if (posts.length === 0) return { message: "No popular posts found right now." };
+    const { data: library, error: libraryError } = await db
+      .from("quotes")
+      .select("text, trending_post_id")
+      .order("last_trending_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (libraryError) throw new Error(libraryError.message);
+    const known = library.map((quote) => quote.text);
+    const lastFound = library
+      .flatMap((quote) => quote.trending_post_id ?? [])
+      .reduce<string | null>(
+        (newest, id) => (newest && BigInt(newest) > BigInt(id) ? newest : id),
+        null
+      );
 
+    // If X fails, for example without credits, the Meditations still work.
+    let problem = "";
+    const posts = await findTrendingPosts(lastFound, known).catch((error) => {
+      console.error("Could not search X for quotes:", error);
+      problem = error instanceof Error ? ` ${error.message}` : " X could not be searched.";
+      return [];
+    });
     const likes = new Map(posts.map((post) => [post.id, post.likes]));
     const now = new Date().toISOString();
-    const rows = new Map<string, Record<string, unknown>>();
-    for (const quote of await extractQuotes(posts)) {
-      const key = normalize(quote.text);
-      if (!key || rows.has(key)) continue;
-      rows.set(key, {
+    const taken = new Set(known.map(normalize));
+    const isNew = (text: string) => {
+      const key = normalize(text);
+      if (!key || taken.has(key)) return false;
+      taken.add(key);
+      return true;
+    };
+
+    const trending = (await extractQuotes(posts, known))
+      .filter((quote) => isNew(quote.text))
+      .map((quote) => ({
         text: quote.text.trim(),
         source: quote.source,
         attribution: quote.attribution,
         trending_post_id: quote.post_id,
         trending_likes: likes.get(quote.post_id) ?? 0,
         last_trending_at: now,
-      });
-    }
-    if (rows.size === 0) return { message: "Popular posts found, but no quotes in them." };
+      }));
+    const missing = NEW_QUOTES_PER_SEARCH - trending.length;
+    const classics =
+      missing > 0
+        ? (await suggestQuotes(missing, [...known, ...trending.map((quote) => quote.text)]))
+            .filter((quote) => isNew(quote.text))
+            .map((quote) => ({
+              text: quote.text.trim(),
+              source: quote.source,
+              attribution: "likely",
+              trending_post_id: null,
+              trending_likes: null,
+              last_trending_at: null,
+            }))
+        : [];
+    const rows = [...trending, ...classics];
+    if (rows.length === 0) return { message: `No new quotes this time.${problem}` };
 
     const { data: saved, error } = await db
       .from("quotes")
-      .upsert([...rows.values()], { onConflict: "normalized" })
-      .select("id, text, quote_drafts(id)");
+      .upsert(rows, { onConflict: "normalized", ignoreDuplicates: true })
+      .select("id, text");
     if (error) throw new Error(error.message);
-
-    const fresh = saved.filter((quote) => quote.quote_drafts.length === 0);
-    if (fresh.length === 0) {
-      return { message: `Found ${saved.length} quotes, all already in the library.` };
-    }
     const count = await addDrafts(
       db,
-      fresh.map(({ id, text }) => ({ id, text, earlier: [] }))
+      saved.map(({ id, text }) => ({ id, text, earlier: [] }))
     );
-    return { message: `Found ${saved.length} quotes and breadified ${count}.` };
+    return {
+      message: `Breadified ${count} new quotes: ${trending.length} trending on X and ${classics.length} from the Meditations.${problem}`,
+    };
   });
 }
 

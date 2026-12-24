@@ -3,14 +3,41 @@ import { getAccessToken, type TokenStore } from "@/lib/x-oauth";
 
 export type TrendingPost = { id: string; text: string; likes: number };
 
-/** Popular recent posts that mention Marcus Aurelius. X bills per post returned. */
-export async function findTrendingPosts(): Promise<TrendingPost[]> {
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const X_QUERY_LENGTH = 512;
+
+/** When a post was made. X's post IDs contain it. */
+const postTime = (id: string) => Number(BigInt(id) >> BigInt(22)) + 1288834974657;
+
+/** Popular recent posts that mention Marcus Aurelius. X bills per post returned,
+ *  so this skips posts older than the last find and posts with known quotes.
+ *  "lastFound" is the newest post used before; "known" has recent quotes first. */
+export async function findTrendingPosts(
+  lastFound: string | null,
+  known: string[],
+  limit = 20
+): Promise<TrendingPost[]> {
   const token = process.env.X_BEARER_TOKEN;
   if (!token) throw new Error("X_BEARER_TOKEN is not set.");
+  let query = '"Marcus Aurelius" lang:en -is:reply -is:retweet min_likes:20';
+  for (const quote of known) {
+    const words = quote.match(/[\p{L}\p{N}'’]+/gu)?.slice(0, 5) ?? [];
+    if (words.length < 5) continue;
+    const clause = ` -"${words.join(" ")}"`;
+    if (query.length + clause.length > X_QUERY_LENGTH) break;
+    query += clause;
+  }
+  // A day's overlap lets posts that were still new last time gather likes.
+  // X only searches the last 7 days.
+  const start = Math.max(
+    lastFound ? postTime(lastFound) - WEEK_MS / 7 : 0,
+    Date.now() - WEEK_MS + 60 * 60 * 1000
+  );
   const params = new URLSearchParams({
-    query: '"Marcus Aurelius" lang:en -is:reply min_likes:20',
+    query,
+    start_time: new Date(start).toISOString(),
     sort_order: "relevancy",
-    max_results: "20",
+    max_results: String(limit),
     "tweet.fields": "public_metrics,note_tweet",
   });
   const response = await fetch(
@@ -103,8 +130,6 @@ export async function findListsWith(
     members: list.member_count ?? 0,
   }));
 }
-
-const X_QUERY_LENGTH = 512;
 
 /** Members of a list who posted about these words this week, so they are active.
  *  X bills per post and per person returned; "skip" avoids paying for known people. */

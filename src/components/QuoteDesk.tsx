@@ -112,10 +112,10 @@ export function QuoteDesk({ quotes }: { quotes: Quote[] }) {
       <section className="flex flex-col gap-3">
         <div>
           <button className={primary} disabled={pending} onClick={() => run(findTrending)}>
-            {pending ? "Working…" : "Find trending quotes"}
+            {pending ? "Working…" : "Find new quotes"}
           </button>
           <p className="text-xs text-zinc-500 mt-2">
-            Reads up to 20 popular posts from X (about $0.10) and breadifies any new quotes.
+            Looks for quotes trending on X that you don&apos;t have yet (up to $0.10), then adds others from the Meditations to make about 8.
           </p>
         </div>
         <details>
