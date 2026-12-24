@@ -52,6 +52,9 @@ export default async function HomePage() {
             ...(index > 0
               ? { previousItem: { "@id": `https://breaditations.com/posts/${posts[index - 1].slug}#list-item` } }
               : {}),
+            ...(index < posts.length - 1
+              ? { nextItem: { "@id": `https://breaditations.com/posts/${posts[index + 1].slug}#list-item` } }
+              : {}),
             url: `https://breaditations.com/posts/${post.slug}`,
           })),
         },
