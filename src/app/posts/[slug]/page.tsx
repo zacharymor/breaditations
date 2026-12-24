@@ -43,6 +43,12 @@ export default async function PostPage({ params }: Props) {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": `https://breaditations.com/posts/${slug}`,
+        breadcrumb: { "@id": `https://breaditations.com/posts/${slug}#breadcrumb` },
+        mainEntity: { "@id": `https://breaditations.com/posts/${slug}#post` },
+      },
+      {
         "@type": "BlogPosting",
         "@id": `https://breaditations.com/posts/${slug}#post`,
         isPartOf: {
@@ -72,6 +78,7 @@ export default async function PostPage({ params }: Props) {
       },
       {
         "@type": "BreadcrumbList",
+        "@id": `https://breaditations.com/posts/${slug}#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://breaditations.com/" },
           { "@type": "ListItem", position: 2, name: post.title, item: `https://breaditations.com/posts/${slug}` },
