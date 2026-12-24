@@ -27,7 +27,8 @@ export function FollowDesk({ people }: { people: FollowSuggestion[] }) {
           ))}
         </div>
         <p className="text-xs text-zinc-500">
-          Each search checks up to 25 accounts on X (about $0.40 at most) and takes about a minute.
+          Each search looks through X lists that good accounts are on, for members who posted this
+          week. It usually costs $1 to $1.50 of X credits and takes under a minute.
           Follow opens X, where you confirm. Go a few at a time: X can limit accounts that follow
           many people quickly.
         </p>

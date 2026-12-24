@@ -56,14 +56,10 @@ type ApiUser = {
   name: string;
   description?: string;
   protected?: boolean;
-  most_recent_post_id?: string;
-  most_recent_tweet_id?: string;
   connection_status?: string[];
   public_metrics?: { followers_count: number };
 };
 type ApiPost = { id: string; text: string; created_at?: string; author_id?: string };
-
-const USER_FIELDS = "description,public_metrics,protected,connection_status";
 
 async function getJson(path: string, query: Record<string, string>, token: string) {
   const response = await fetch(
@@ -78,83 +74,80 @@ async function getJson(path: string, query: Record<string, string>, token: strin
   return response.json();
 }
 
-function toProfile(user: ApiUser, post: ApiPost | undefined): XProfile {
-  return {
-    id: user.id,
-    username: user.username,
-    name: user.name,
-    bio: user.description ?? "",
-    followers: user.public_metrics?.followers_count ?? 0,
-    lastPostAt: post?.created_at ?? null,
-    lastPost: post?.text ?? "",
-    alreadyFollowed: user.connection_status?.includes("following") ?? false,
-  };
+/** Only the connected account's token can tell who is already followed. */
+export async function getReadToken(tokens: TokenStore): Promise<string> {
+  const token = await getAccessToken(tokens).catch(() => process.env.X_BEARER_TOKEN);
+  if (!token) throw new Error("Connect the X account first.");
+  return token;
 }
 
-async function lookUpUsers(usernames: string[], token: string): Promise<XProfile[]> {
+export type XList = { id: string; name: string; description: string; members: number };
+
+/** Public lists that people have put this account on. X bills per list returned. */
+export async function findListsWith(
+  userId: string,
+  limit: number,
+  token: string
+): Promise<XList[]> {
   const body: {
-    data?: ApiUser[];
-    includes?: { posts?: ApiPost[]; tweets?: ApiPost[] };
+    data?: { id: string; name: string; description?: string; member_count?: number }[];
   } = await getJson(
-    "users/by",
-    {
-      usernames: usernames.join(","),
-      "user.fields": USER_FIELDS,
-      expansions: "most_recent_post_id",
-      "post.fields": "created_at,text",
-    },
+    `users/${userId}/list_memberships`,
+    { max_results: String(limit), "list.fields": "description,member_count" },
     token
   );
-  const posts = [...(body.includes?.posts ?? []), ...(body.includes?.tweets ?? [])];
-  return (body.data ?? [])
-    .filter((user) => !user.protected)
-    .map((user) => {
-      const postId = user.most_recent_post_id ?? user.most_recent_tweet_id;
-      return toProfile(user, posts.find((post) => post.id === postId));
-    });
+  return (body.data ?? []).map((list) => ({
+    id: list.id,
+    name: list.name,
+    description: list.description ?? "",
+    members: list.member_count ?? 0,
+  }));
 }
 
-/** People whose posts with these phrases did well this week, so they are active. */
-async function popularAuthors(
-  phrases: string[],
+const X_QUERY_LENGTH = 512;
+
+/** Members of a list who posted about these words this week, so they are active.
+ *  X bills per post and per person returned; "skip" avoids paying for known people. */
+export async function activeListMembers(
+  listId: string,
+  words: string,
+  skip: string[],
   limit: number,
   token: string
 ): Promise<XProfile[]> {
+  let query = `list:${listId} (${words}) -is:retweet -is:reply`;
+  for (const username of skip) {
+    const clause = ` -from:${username}`;
+    if (query.length + clause.length > X_QUERY_LENGTH) break;
+    query += clause;
+  }
   const body: { data?: ApiPost[]; includes?: { users?: ApiUser[] } } = await getJson(
     "tweets/search/recent",
     {
-      query: `(${phrases.map((phrase) => `"${phrase}"`).join(" OR ")}) lang:en -is:reply -is:retweet min_likes:10`,
+      query,
       sort_order: "relevancy",
       max_results: String(limit),
       expansions: "author_id",
       "tweet.fields": "created_at,author_id",
-      "user.fields": USER_FIELDS,
+      "user.fields": "description,public_metrics,protected,connection_status",
     },
     token
   );
   return (body.includes?.users ?? [])
     .filter((user) => !user.protected)
-    .map((user) =>
-      toProfile(user, body.data?.find((post) => post.author_id === user.id))
-    );
-}
-
-/** Profiles for these handles, plus people popular for these phrases. X bills per
- *  profile and post returned. Only the connected account's token can tell who is
- *  already followed. */
-export async function findProfiles(
-  tokens: TokenStore,
-  usernames: string[],
-  phrases: string[],
-  searchLimit: number
-): Promise<XProfile[]> {
-  const token = await getAccessToken(tokens).catch(() => process.env.X_BEARER_TOKEN);
-  if (!token) throw new Error("Connect the X account first.");
-  const found = await Promise.all([
-    usernames.length ? lookUpUsers(usernames, token) : [],
-    phrases.length ? popularAuthors(phrases, searchLimit, token) : [],
-  ]);
-  return [...new Map(found.flat().map((user) => [user.id, user])).values()];
+    .map((user) => {
+      const post = body.data?.find((item) => item.author_id === user.id);
+      return {
+        id: user.id,
+        username: user.username,
+        name: user.name,
+        bio: user.description ?? "",
+        followers: user.public_metrics?.followers_count ?? 0,
+        lastPostAt: post?.created_at ?? null,
+        lastPost: post?.text ?? "",
+        alreadyFollowed: user.connection_status?.includes("following") ?? false,
+      };
+    });
 }
 
 async function describeXError(response: Response): Promise<string> {
