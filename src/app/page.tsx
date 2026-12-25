@@ -25,6 +25,7 @@ export default async function HomePage() {
         name: "Breaditations",
         url: "https://breaditations.com/",
         disambiguatingDescription: "A site of bread-themed philosophical quotes voiced by fictional Marcrust Doughrelius.",
+        sameAs: "https://x.com/Breaditations",
       },
       {
         "@type": "CollectionPage",
