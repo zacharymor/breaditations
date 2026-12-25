@@ -9,15 +9,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: "https://breaditations.com/" },
   ];
 
-  {
-    const { data: savedData } = await (await createClient())
-      .from("posts")
-      .select("slug")
-      .eq("published", true);
-    const data = [...repoPosts, ...(savedData ?? [])];
-    for (const row of data ?? []) {
-      entries.push({ url: `https://breaditations.com/posts/${encodeURIComponent(String(row["slug"]))}` });
-    }
+  for (const row of repoPosts) {
+    entries.push({ url: `https://breaditations.com/posts/${encodeURIComponent(String(row["slug"]))}` });
+  }
+
+  const { data: savedData } = await (await createClient())
+    .from("posts")
+    .select("slug, updated_at")
+    .eq("published", true);
+  for (const row of savedData ?? []) {
+    entries.push({
+      url: `https://breaditations.com/posts/${encodeURIComponent(String(row["slug"]))}`,
+      ...(row.updated_at ? { lastModified: row.updated_at } : {}),
+    });
   }
 
   return entries;
