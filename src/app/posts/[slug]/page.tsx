@@ -46,6 +46,7 @@ export default async function PostPage({ params }: Props) {
         "@type": "WebPage",
         "@id": `https://breaditations.com/posts/${slug}`,
         breadcrumb: { "@id": `https://breaditations.com/posts/${slug}#breadcrumb` },
+        mainContentOfPage: { "@type": "WebPageElement", cssSelector: "article" },
         mainEntity: { "@id": `https://breaditations.com/posts/${slug}#post` },
       },
       {
