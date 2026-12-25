@@ -70,6 +70,7 @@ export default async function PostPage({ params }: Props) {
             ? {
                 "@type": "Person",
                 name: "Marcrust Doughrelius",
+                givenName: "Marcrust",
                 familyName: "Doughrelius",
               }
             : undefined,
