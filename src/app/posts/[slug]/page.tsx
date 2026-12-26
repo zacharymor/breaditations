@@ -60,6 +60,7 @@ export default async function PostPage({ params }: Props) {
         },
         articleBody: post.content.replace(/<[^>]*>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(),
         headline: post.title,
+        inLanguage: "en",
         author: {
           "@type": "Organization",
           name: "Breaditations",
