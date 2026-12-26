@@ -72,6 +72,7 @@ export default async function PostPage({ params }: Props) {
                 name: "Marcrust Doughrelius",
                 givenName: "Marcrust",
                 familyName: "Doughrelius",
+                brand: { "@type": "Brand", name: "Breaditations" },
               }
             : undefined,
         name: post.title,
