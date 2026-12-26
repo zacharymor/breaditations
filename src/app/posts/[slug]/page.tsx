@@ -64,6 +64,7 @@ export default async function PostPage({ params }: Props) {
           "@type": "Organization",
           name: "Breaditations",
           url: "https://breaditations.com/",
+          keywords: ["bread-themed quotes", "philosophy"],
         },
         about:
           slug === "breaditations-meet-marcrust-doughrelius"
