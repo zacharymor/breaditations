@@ -12,16 +12,16 @@ export async function generateMetadata({ params }: Props) {
   const supabase = await createClient();
   const { data: savedPost } = await supabase
     .from("posts")
-    .select("title, excerpt")
+    .select("title, excerpt, content")
     .eq("slug", slug)
     .eq("published", true)
-    .single<Pick<Post, "title" | "excerpt">>();
+    .single<Pick<Post, "title" | "excerpt" | "content">>();
   const post = savedPost ?? repoPosts.find((item) => item.slug === slug) ?? null;
 
   if (!post) return {};
   return {
     title: post.title,
-    description: post.excerpt ?? undefined,
+    description: post.excerpt ?? post.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160),
     alternates: { canonical: `https://breaditations.com/posts/${slug}` },
   };
 }
