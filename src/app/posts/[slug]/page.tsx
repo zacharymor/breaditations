@@ -137,7 +137,10 @@ export default async function PostPage({ params }: Props) {
           </time>
         </p>
       )}
-      <h1 className="text-3xl font-bold tracking-tight mb-6">{post.title}</h1>
+      <h1 className="text-3xl font-bold tracking-tight mb-2">{post.title}</h1>
+      <p className="text-sm text-zinc-500 not-prose mb-6">
+        Published by Breaditations. Voiced by the fictional Marcrust Doughrelius.
+      </p>
       <div
         className="text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap"
         dangerouslySetInnerHTML={{ __html: post.content }}
