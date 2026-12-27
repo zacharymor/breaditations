@@ -38,15 +38,18 @@ export default async function HomePage() {
         url: "https://breaditations.com/",
         significantLink: posts.map((post) => `https://breaditations.com/posts/${post.slug}`),
         isPartOf: { "@id": "https://breaditations.com/#website" },
-        about: {
-          "@type": "Blog",
-          "@id": "https://breaditations.com/#blog",
-          name: "Breaditations",
-          url: "https://breaditations.com/",
-          blogPost: posts.map((post) => ({
-            "@id": `https://breaditations.com/posts/${post.slug}#post`,
-          })),
-        },
+        about: [
+          {
+            "@type": "Blog",
+            "@id": "https://breaditations.com/#blog",
+            name: "Breaditations",
+            url: "https://breaditations.com/",
+            blogPost: posts.map((post) => ({
+              "@id": `https://breaditations.com/posts/${post.slug}#post`,
+            })),
+          },
+          { "@type": "Thing", name: "Bread-themed philosophical quotes" },
+        ],
         mainEntity: {
           "@type": "ItemList",
           itemListOrder: "https://schema.org/ItemListOrderDescending",
