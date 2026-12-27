@@ -12,16 +12,29 @@ export async function generateMetadata({ params }: Props) {
   const supabase = await createClient();
   const { data: savedPost } = await supabase
     .from("posts")
-    .select("title, excerpt, content")
+    .select("title, excerpt, content, published_at")
     .eq("slug", slug)
     .eq("published", true)
-    .single<Pick<Post, "title" | "excerpt" | "content">>();
+    .single<Pick<Post, "title" | "excerpt" | "content" | "published_at">>();
   const post = savedPost ?? repoPosts.find((item) => item.slug === slug) ?? null;
 
   if (!post) return {};
   return {
     title: post.title,
-    description: post.excerpt ?? post.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160),
+    description: [
+      "Voiced by fictional Marcrust Doughrelius.",
+      post.published_at
+        ? `Published ${new Date(post.published_at).toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            timeZone: "UTC",
+          })}.`
+        : "",
+      post.excerpt ?? post.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160),
+    ]
+      .filter(Boolean)
+      .join(" "),
     alternates: { canonical: `https://breaditations.com/posts/${slug}` },
   };
 }
