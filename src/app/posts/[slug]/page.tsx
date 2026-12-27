@@ -81,6 +81,11 @@ export default async function PostPage({ params }: Props) {
           url: "https://breaditations.com/",
           keywords: ["bread-themed quotes", "philosophy"],
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Breaditations",
+          url: "https://breaditations.com/",
+        },
         about:
           slug === "breaditations-meet-marcrust-doughrelius"
             ? {
