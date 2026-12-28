@@ -56,6 +56,10 @@ export default function RootLayout({
           <a href="/posts/breaditations-meet-marcrust-doughrelius" className="underline hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
             Marcrust Doughrelius
           </a>.
+          <br />
+          <a href="https://www.google.com/preferences/favorites?q=breaditations.com" className="underline hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Add to favorites
+          </a>
         </footer>
         <Analytics />
       </body>
