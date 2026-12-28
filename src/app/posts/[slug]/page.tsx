@@ -94,6 +94,7 @@ export default async function PostPage({ params }: Props) {
                 givenName: "Marcrust",
                 familyName: "Doughrelius",
                 knowsAbout: "bread-themed philosophical quotes",
+                knowsLanguage: "en",
                 brand: { "@type": "Brand", name: "Breaditations" },
               }
             : undefined,
