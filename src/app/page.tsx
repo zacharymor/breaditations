@@ -12,7 +12,9 @@ export default async function HomePage() {
     .eq("published", true)
     .order("published_at", { ascending: false })
     .returns<Post[]>();
-  const posts = [...repoPosts, ...(savedPosts ?? [])].sort((a, b) =>
+  const posts = Array.from(
+    new Map([...repoPosts, ...(savedPosts ?? [])].map((post) => [post.slug, post])).values()
+  ).sort((a, b) =>
     String(b.published_at).localeCompare(String(a.published_at))
   );
 
