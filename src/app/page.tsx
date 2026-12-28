@@ -26,6 +26,12 @@ export default async function HomePage() {
         url: "https://breaditations.com/",
         disambiguatingDescription: "A site of bread-themed philosophical quotes voiced by fictional Marcrust Doughrelius.",
         sameAs: "https://x.com/Breaditations",
+        publisher: {
+          "@type": "Organization",
+          name: "Breaditations",
+          url: "https://breaditations.com/",
+          slogan: "A little wisdom, a little dough, and a reminder not to take every loaf too seriously.",
+        },
         brand: {
           "@type": "Brand",
           name: "Breaditations",
