@@ -45,6 +45,7 @@ export default async function HomePage() {
         name: "Breaditations",
         url: "https://breaditations.com/",
         genre: "Bread-themed philosophical quotes",
+        hasPart: posts.map((post) => ({ "@id": `https://breaditations.com/posts/${post.slug}#post` })),
         significantLink: posts.map((post) => `https://breaditations.com/posts/${post.slug}`),
         isPartOf: { "@id": "https://breaditations.com/#website" },
         about: [
