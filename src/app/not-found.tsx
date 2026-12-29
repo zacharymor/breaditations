@@ -31,7 +31,7 @@ export default function NotFound() {
         href="/"
         className="text-blue-600 dark:text-blue-400 hover:underline"
       >
-        Back to posts
+        Back to bread-themed quotes
       </Link>
     </div>
   );
