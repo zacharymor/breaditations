@@ -81,6 +81,11 @@ export default async function PostPage({ params }: Props) {
           url: "https://breaditations.com/",
           keywords: ["bread-themed quotes", "philosophy"],
         },
+        provider: {
+          "@type": "Organization",
+          name: "Breaditations",
+          url: "https://breaditations.com/",
+        },
         publisher: {
           "@type": "Organization",
           name: "Breaditations",
