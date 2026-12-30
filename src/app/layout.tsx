@@ -34,7 +34,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
         <nav className="border-b border-zinc-200 dark:border-zinc-800">
-          <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="max-w-3xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-y-2">
             <a href="/" className="text-lg font-semibold tracking-tight">
               Breaditations
             </a>
