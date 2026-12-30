@@ -32,6 +32,7 @@ export default async function HomePage() {
           "@type": "Organization",
           name: "Breaditations",
           url: "https://breaditations.com/",
+          knowsLanguage: "en",
           slogan: "A little wisdom, a little dough, and a reminder not to take every loaf too seriously.",
           brand: {
             "@type": "Brand",
