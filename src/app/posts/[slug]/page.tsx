@@ -109,6 +109,7 @@ export default async function PostPage({ params }: Props) {
           "@type": "SpeakableSpecification",
           cssSelector: ["article > h1"],
         },
+        dateCreated: post.created_at,
         datePublished: post.published_at ?? undefined,
         url: `https://breaditations.com/posts/${slug}`,
         mainEntityOfPage: `https://breaditations.com/posts/${slug}`, 
@@ -150,6 +151,17 @@ export default async function PostPage({ params }: Props) {
           </time>
         </p>
       )}
+      <p className="text-sm text-zinc-500 not-prose mb-2">
+        Created{" "}
+        <time dateTime={post.created_at}>
+          {new Date(post.created_at).toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            timeZone: "UTC",
+          })}
+        </time>
+      </p>
       <h1 className="text-3xl font-bold tracking-tight mb-2">{post.title}</h1>
       <p className="text-sm text-zinc-500 not-prose mb-6">
         Published by Breaditations. Voiced by the fictional Marcrust Doughrelius.
