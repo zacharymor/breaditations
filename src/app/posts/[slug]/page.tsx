@@ -111,6 +111,7 @@ export default async function PostPage({ params }: Props) {
         },
         dateCreated: post.created_at,
         datePublished: post.published_at ?? undefined,
+        publication: post.published_at ? { "@type": "PublicationEvent", startDate: post.published_at, publishedBy: { "@type": "Organization", name: "Breaditations", url: "https://breaditations.com/" } } : undefined,
         url: `https://breaditations.com/posts/${slug}`,
         mainEntityOfPage: `https://breaditations.com/posts/${slug}`, 
       },
