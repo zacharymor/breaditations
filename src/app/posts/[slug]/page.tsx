@@ -76,6 +76,7 @@ export default async function PostPage({ params }: Props) {
         headline: post.title,
         creditText: "Published by Breaditations. Voiced by the fictional Marcrust Doughrelius.",
         inLanguage: "en",
+        isAccessibleForFree: true,
         author: {
           "@type": "Organization",
           name: "Breaditations",
