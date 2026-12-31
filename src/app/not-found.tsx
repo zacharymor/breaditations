@@ -15,7 +15,7 @@ export default function NotFound() {
             href="/posts/breaditations-on-patience-sourdough-wisdom-for-w"
             className="text-blue-600 dark:text-blue-400 hover:underline"
           >
-            Breaditations on Patience: Sourdough Wisdom for Waiting Out a Slow Rise
+            Breaditations on Patience
           </Link>
         </li>
         <li>
@@ -23,7 +23,7 @@ export default function NotFound() {
             href="/posts/breaditations-on-comparison-your-neighbor-s-loaf"
             className="text-blue-600 dark:text-blue-400 hover:underline"
           >
-            Breaditations on Comparison: Your Neighbor’s Loaf Is Not Your Clock
+            Breaditations on Comparison
           </Link>
         </li>
       </ul>
