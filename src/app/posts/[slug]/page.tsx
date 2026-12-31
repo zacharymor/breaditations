@@ -80,8 +80,8 @@ export default async function PostPage({ params }: Props) {
           "@type": "Organization",
           name: "Breaditations",
           url: "https://breaditations.com/",
-          keywords: ["bread-themed quotes", "philosophy"],
         },
+        keywords: ["bread-themed quotes", "philosophy"],
         provider: {
           "@type": "Organization",
           name: "Breaditations",
