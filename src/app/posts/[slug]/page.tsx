@@ -72,6 +72,7 @@ export default async function PostPage({ params }: Props) {
           name: "Breaditations",
           url: "https://breaditations.com/",
         },
+        accessMode: "textual",
         articleBody: post.content.replace(/<[^>]*>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(),
         headline: post.title,
         creditText: "Published by Breaditations. Voiced by the fictional Marcrust Doughrelius.",
