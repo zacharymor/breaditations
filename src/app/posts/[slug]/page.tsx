@@ -109,6 +109,7 @@ export default async function PostPage({ params }: Props) {
           cssSelector: ["article > h1"],
         },
         dateCreated: post.created_at,
+        ...(post.updated_at !== post.created_at ? { dateModified: post.updated_at } : {}),
         datePublished: post.published_at ?? undefined,
         publication: post.published_at ? { "@type": "PublicationEvent", startDate: post.published_at, publishedBy: { "@type": "Organization", name: "Breaditations", url: "https://breaditations.com/" } } : undefined,
         url: `https://breaditations.com/posts/${slug}`,
@@ -162,6 +163,19 @@ export default async function PostPage({ params }: Props) {
           })}
         </time>
       </p>
+      {post.updated_at !== post.created_at && (
+        <p className="text-sm text-zinc-500 not-prose mb-2">
+          Updated{" "}
+          <time dateTime={post.updated_at}>
+            {new Date(post.updated_at).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              timeZone: "UTC",
+            })}
+          </time>
+        </p>
+      )}
       <h1 className="text-3xl font-bold tracking-tight mb-2">{post.title}</h1>
       <p className="text-sm text-zinc-500 not-prose mb-6">
         Published by Breaditations. Voiced by the fictional Marcrust Doughrelius.
