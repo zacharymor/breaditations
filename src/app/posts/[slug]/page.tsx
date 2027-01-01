@@ -79,9 +79,8 @@ export default async function PostPage({ params }: Props) {
         inLanguage: "en",
         isAccessibleForFree: true,
         author: {
-          "@type": "Organization",
-          name: "Breaditations",
-          url: "https://breaditations.com/",
+          "@type": "Person",
+          name: "Marcrust Doughrelius",
         },
         keywords: ["bread-themed quotes", "philosophy"],
         provider: {
