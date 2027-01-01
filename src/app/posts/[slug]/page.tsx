@@ -79,10 +79,7 @@ export default async function PostPage({ params }: Props) {
         creditText: "Published by Breaditations. Voiced by the fictional Marcrust Doughrelius.",
         inLanguage: "en",
         isAccessibleForFree: true,
-        author: {
-          "@type": "Person",
-          name: "Marcrust Doughrelius",
-        },
+
         keywords: ["bread-themed quotes", "philosophy"],
         provider: {
           "@type": "Organization",
