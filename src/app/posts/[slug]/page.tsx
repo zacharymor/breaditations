@@ -52,6 +52,7 @@ export default async function PostPage({ params }: Props) {
 
   if (!post) notFound();
 
+  const articleBody = post.content.replace(/<[^>]*>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -74,7 +75,8 @@ export default async function PostPage({ params }: Props) {
         },
         accessMode: "textual",
         accessModeSufficient: { "@type": "ItemList", itemListElement: ["textual"] },
-        articleBody: post.content.replace(/<[^>]*>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(),
+        articleBody,
+        wordCount: articleBody.split(/\s+/).filter(Boolean).length,
         headline: post.title,
         creditText: "Published by Breaditations. Voiced by the fictional Marcrust Doughrelius.",
         inLanguage: "en",
