@@ -46,6 +46,7 @@ export default async function HomePage() {
         name: "Breaditations",
         url: "https://breaditations.com/",
         genre: "Bread-themed philosophical quotes",
+        relatedLink: "https://breaditations.com/posts/breaditations-meet-marcrust-doughrelius",
         abstract: "Bread-themed philosophical quotes from the fictional Marcrust Doughrelius. A little wisdom, a little dough, and a reminder not to take every loaf too seriously.",
         mentions: { "@type": "Person", name: "Marcrust Doughrelius" },
         hasPart: posts.map((post) => ({ "@id": `https://breaditations.com/posts/${post.slug}#post` })),
